@@ -338,7 +338,8 @@ fn describe_actor_start_error(error: actor.StartError) -> String {
 
 fn describe_query_error(error: pog.QueryError) -> String {
   case error {
-    pog.ConnectionUnavailable -> "CONNECTION UNAVAILABLE"
+    pog.ConnectionUnavailable ->
+      "Could not connect to the database. Check that the database is running and reachable, and that your connection settings are correct (command line flags, the [database] section of cigogne.toml, or the DATABASE_URL / PG* environment variables)."
     pog.ConstraintViolated(message, _constraint, _detail) -> message
     pog.PostgresqlError(_code, _name, message) ->
       "Postgresql error: " <> message
