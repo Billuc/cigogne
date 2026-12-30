@@ -7,6 +7,7 @@ import gleam/int
 import gleam/list
 import gleam/option
 import gleam/result
+import gleam/string
 import pog
 
 // Modify these constants to match your local database setup
@@ -251,4 +252,24 @@ pub fn apply_get_rollback_migrations_test() {
   let assert Ok(_) = rb_res
 
   assert applied |> list.length() == 3
+}
+
+pub fn connection_unavailable_error_message_test() {
+  let message =
+    database.PogQueryError(pog.ConnectionUnavailable)
+    |> database.get_error_message
+
+  assert string.contains(message, "Could not connect to the database")
+  assert string.contains(message, "cigogne.toml")
+  assert string.contains(message, "DATABASE_URL")
+}
+
+pub fn connection_unavailable_in_transaction_error_message_test() {
+  let message =
+    database.PogTransactionError(pog.TransactionQueryError(
+      pog.ConnectionUnavailable,
+    ))
+    |> database.get_error_message
+
+  assert string.contains(message, "Could not connect to the database")
 }
